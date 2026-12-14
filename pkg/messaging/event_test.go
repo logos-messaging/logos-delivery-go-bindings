@@ -87,6 +87,47 @@ func TestDecodeSendLifecycleEvents(t *testing.T) {
 	}
 }
 
+func TestDecodeSendEventsAnonymized(t *testing.T) {
+	const hash = "0x270090e9d88219b9e8f8a51820664ff2a972e9e101cdd87b584d547d40582118"
+
+	for _, tc := range []struct {
+		name string
+		raw  string
+		want Event
+	}{
+		{
+			name: "sent anonymized false",
+			raw:  `{"eventType":"message_sent","messageHash":"` + hash + `","anonymized":false}`,
+			want: MessageSentEvent{MessageHash: hash, Anonymized: false},
+		},
+		{
+			name: "sent anonymized true",
+			raw:  `{"eventType":"message_sent","messageHash":"` + hash + `","anonymized":true}`,
+			want: MessageSentEvent{MessageHash: hash, Anonymized: true},
+		},
+		{
+			name: "propagated anonymized false",
+			raw:  `{"eventType":"message_propagated","messageHash":"` + hash + `","anonymized":false}`,
+			want: MessagePropagatedEvent{MessageHash: hash, Anonymized: false},
+		},
+		{
+			name: "propagated anonymized true",
+			raw:  `{"eventType":"message_propagated","messageHash":"` + hash + `","anonymized":true}`,
+			want: MessagePropagatedEvent{MessageHash: hash, Anonymized: true},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := decodeEvent(tc.raw)
+			if err != nil {
+				t.Fatalf("decodeEvent: %v", err)
+			}
+			if got != tc.want {
+				t.Errorf("got %#v, want %#v", got, tc.want)
+			}
+		})
+	}
+}
+
 func TestDecodeConnectionStatus(t *testing.T) {
 	for _, tc := range []struct {
 		name string

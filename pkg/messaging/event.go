@@ -116,12 +116,16 @@ type MessageReceivedEvent struct {
 // option on and never for an ephemeral message.
 type MessageSentEvent struct {
 	MessageHash string
+	// Anonymized is true when the message left this node over mix only.
+	Anonymized bool
 }
 
 // MessagePropagatedEvent is emitted when a message has reached neighbouring
 // nodes on the network.
 type MessagePropagatedEvent struct {
 	MessageHash string
+	// Anonymized is true when the message left this node over mix only.
+	Anonymized bool
 }
 
 // MessageErrorKind tells why a message that Send accepted failed.
@@ -245,20 +249,22 @@ func decodeEvent(eventJSON string) (Event, error) {
 	case "message_sent":
 		var e struct {
 			MessageHash string `json:"messageHash"`
+			Anonymized  bool   `json:"anonymized"`
 		}
 		if err := decode(&e); err != nil {
 			return nil, err
 		}
-		return MessageSentEvent{MessageHash: e.MessageHash}, nil
+		return MessageSentEvent{MessageHash: e.MessageHash, Anonymized: e.Anonymized}, nil
 
 	case "message_propagated":
 		var e struct {
 			MessageHash string `json:"messageHash"`
+			Anonymized  bool   `json:"anonymized"`
 		}
 		if err := decode(&e); err != nil {
 			return nil, err
 		}
-		return MessagePropagatedEvent{MessageHash: e.MessageHash}, nil
+		return MessagePropagatedEvent{MessageHash: e.MessageHash, Anonymized: e.Anonymized}, nil
 
 	case "message_error":
 		var e struct {
