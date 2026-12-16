@@ -118,7 +118,7 @@ func TestConnectUsingMultipleStaticPeers(t *testing.T) {
 
 	node4Config := DefaultWakuConfig
 	node4Config.Discv5Discovery = false
-	node4Config.Staticnodes = []string{addr1[0].String(), addr2[0].String(), addr3[0].String()}
+	node4Config.EntryNodes = []string{addr1[0].String(), addr2[0].String(), addr3[0].String()}
 
 	node4, err := StartWakuNode(&node4Config)
 	require.NoError(t, err, "Failed to start Node 4")
@@ -173,7 +173,7 @@ func TestConnectedPeersInfo(t *testing.T) {
 
 	node4Config := DefaultWakuConfig
 	node4Config.Discv5Discovery = false
-	node4Config.Staticnodes = []string{addr1[0].String(), addr2[0].String(), addr3[0].String()}
+	node4Config.EntryNodes = []string{addr1[0].String(), addr2[0].String(), addr3[0].String()}
 
 	node4, err := StartWakuNode(&node4Config)
 	require.NoError(t, err, "Failed to start Node 4")
@@ -238,14 +238,14 @@ func TestDiscv5PeerMeshCount(t *testing.T) {
 	require.NoError(t, err, "Failed to get ENR for Node1")
 
 	node2Config := DefaultWakuConfig
-	node2Config.Discv5BootstrapNodes = []string{enrNode1.String()}
+	node2Config.EntryNodes = []string{enrNode1.String()}
 	node2Config.Relay = true
 	logDebug("Creating Node2 with Node1 as Discv5 bootstrap")
 	node2, err := StartWakuNode(&node2Config)
 	require.NoError(t, err, "Failed to start Node2")
 
 	node3Config := DefaultWakuConfig
-	node3Config.Discv5BootstrapNodes = []string{enrNode1.String()}
+	node3Config.EntryNodes = []string{enrNode1.String()}
 	node3Config.Relay = true
 
 	logDebug("Creating Node3 with Node2 as Discv5 bootstrap")
@@ -305,7 +305,7 @@ func TestDiscv5PeerMeshIds(t *testing.T) {
 	require.NoError(t, err, "Failed to get ENR for Node1")
 
 	node2Config := DefaultWakuConfig
-	node2Config.Discv5BootstrapNodes = []string{enrNode1.String()}
+	node2Config.EntryNodes = []string{enrNode1.String()}
 	node2Config.Relay = true
 	logDebug("Creating Node2 with Node1 as Discv5 bootstrap")
 	node2, err := StartWakuNode(&node2Config)
@@ -315,7 +315,7 @@ func TestDiscv5PeerMeshIds(t *testing.T) {
 	require.NoError(t, err, "Failed to get PeerID for Node 2")
 
 	node3Config := DefaultWakuConfig
-	node3Config.Discv5BootstrapNodes = []string{enrNode1.String()}
+	node3Config.EntryNodes = []string{enrNode1.String()}
 	node3Config.Relay = true
 
 	logDebug("Creating Node3 with Node2 as Discv5 bootstrap")
@@ -381,7 +381,7 @@ func TestDiscv5DisabledNoPeersConnected(t *testing.T) {
 
 	enrNode1, err := node1.Debug().ENR()
 	require.NoError(t, err, "Failed to get ENR for Node1")
-	nodeConfig.Discv5BootstrapNodes = []string{enrNode1.String()}
+	nodeConfig.EntryNodes = []string{enrNode1.String()}
 
 	logDebug("Creating Node2 with Node1 as Discv5 bootstrap")
 	node2, err := StartWakuNode(&nodeConfig)

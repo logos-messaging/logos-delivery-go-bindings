@@ -29,6 +29,8 @@ pkg/kernel/store.sqlite3-shm
 
 pkg/kernel/store.sqlite3-wal
 
+pkg/kernel/data/
+
 pkg/kernel/test_repeated_start_stop.log
 
 third_party/

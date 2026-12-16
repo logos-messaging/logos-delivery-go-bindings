@@ -196,7 +196,7 @@ func TestRelayMessageTransmission(t *testing.T) {
 	// Set the Receiver Node's discovery bootstrap node as SenderNode
 	enrSender, err := senderNode.Debug().ENR()
 	require.NoError(t, err, "Failed to get ENR for SenderNode")
-	receiverConfig.Discv5BootstrapNodes = []string{enrSender.String()}
+	receiverConfig.EntryNodes = []string{enrSender.String()}
 
 	receiverNode, err := StartWakuNode(&receiverConfig)
 	require.NoError(t, err, "Failed to start ReceiverNode")
@@ -248,7 +248,7 @@ func TestRelayMessageBroadcast(t *testing.T) {
 		if i > 0 {
 			enrPrevNode, err := nodes[i-1].Debug().ENR()
 			require.NoError(t, err, "Failed to get ENR for node %s", nodeNames[i-1])
-			nodeConfig.Discv5BootstrapNodes = []string{enrPrevNode.String()}
+			nodeConfig.EntryNodes = []string{enrPrevNode.String()}
 		}
 		node, err := StartWakuNode(&nodeConfig)
 		require.NoError(t, err)
@@ -295,7 +295,7 @@ func TestSendmsgInvalidPayload(t *testing.T) {
 	if err != nil {
 		require.Error(t, err, "Can't find node ENR")
 	}
-	receiverNodeConfig.Discv5BootstrapNodes = []string{enrNode2.String()}
+	receiverNodeConfig.EntryNodes = []string{enrNode2.String()}
 	receiverNode, err := StartWakuNode(&receiverNodeConfig)
 	require.NoError(t, err)
 	defer func() { _ = receiverNode.Close() }()
@@ -344,7 +344,7 @@ func TestRelayNodesNotConnectedDirectly(t *testing.T) {
 	// Use static nodes instead of ENR
 	node1Address, err := senderNode.Debug().ListenAddresses()
 	require.NoError(t, err, "Failed to get sender node address")
-	node2Config.Staticnodes = []string{node1Address[0].String()}
+	node2Config.EntryNodes = []string{node1Address[0].String()}
 
 	node2, err := StartWakuNode(&node2Config)
 	require.NoError(t, err)
@@ -357,7 +357,7 @@ func TestRelayNodesNotConnectedDirectly(t *testing.T) {
 	// Use static nodes instead of Discv5
 	node2Address, err := node2.Debug().ListenAddresses()
 	require.NoError(t, err, "Failed to get node2 address")
-	node3Config.Staticnodes = []string{node2Address[0].String()}
+	node3Config.EntryNodes = []string{node2Address[0].String()}
 
 	node3, err := StartWakuNode(&node3Config)
 	require.NoError(t, err)
@@ -401,7 +401,7 @@ func TestRelaySubscribeAndPeerCountChange(t *testing.T) {
 
 	node2Config := DefaultWakuConfig
 	node2Config.Relay = true
-	node2Config.Staticnodes = []string{node1Address[0].String()}
+	node2Config.EntryNodes = []string{node1Address[0].String()}
 
 	logDebug("Creating Node2 with Node1 as a static node")
 	node2, err := StartWakuNode(&node2Config)
@@ -413,7 +413,7 @@ func TestRelaySubscribeAndPeerCountChange(t *testing.T) {
 
 	node3Config := DefaultWakuConfig
 	node3Config.Relay = true
-	node3Config.Staticnodes = []string{node1Address[0].String()}
+	node3Config.EntryNodes = []string{node1Address[0].String()}
 
 	logDebug("Creating Node3 with Node1 as a static node")
 	node3, err := StartWakuNode(&node3Config)
@@ -509,7 +509,7 @@ func TestRelayDisabledNodeDoesNotReceiveMessages(t *testing.T) {
 
 	node2Config := DefaultWakuConfig
 	node2Config.Relay = true
-	node2Config.Discv5BootstrapNodes = []string{enrNode1.String()}
+	node2Config.EntryNodes = []string{enrNode1.String()}
 
 	logDebug("Creating Node2 with Node1 as Discv5 bootstrap")
 	node2, err := StartWakuNode(&node2Config)
@@ -520,7 +520,7 @@ func TestRelayDisabledNodeDoesNotReceiveMessages(t *testing.T) {
 
 	node3Config := DefaultWakuConfig
 	node3Config.Relay = false
-	node3Config.Discv5BootstrapNodes = []string{enrNode2.String()}
+	node3Config.EntryNodes = []string{enrNode2.String()}
 
 	logDebug("Creating Node3 with Node2 as Discv5 bootstrap")
 	node3, err := StartWakuNode(&node3Config)
@@ -573,7 +573,7 @@ func TestPublishWithLargePayload(t *testing.T) {
 
 	node2Config := DefaultWakuConfig
 	node2Config.Relay = true
-	node2Config.Discv5BootstrapNodes = []string{enrNode1.String()}
+	node2Config.EntryNodes = []string{enrNode1.String()}
 
 	logDebug("Creating Node2 with Node1 as Discv5 bootstrap")
 	node2, err := StartWakuNode(&node2Config)

@@ -44,9 +44,8 @@ func TestBasicWaku(t *testing.T) {
 		Relay:           true,
 		LogLevel:        "DEBUG",
 		DnsDiscoveryUrl: "enrtree://AMOJVZX4V6EXP7NTJPMAYJYST2QP6AJXYW76IU6VGJS7UVSNDYZG4@boot.prod.status.nodes.status.im",
-		DnsDiscovery:    true,
 		Discv5Discovery: true,
-		Staticnodes:     []string{storeNodeInfo.ListenAddresses[0]},
+		EntryNodes:      []string{storeNodeInfo.ListenAddresses[0]},
 		ClusterID:       16,
 		Shards:          []uint16{64},
 	}
@@ -215,16 +214,16 @@ func TestPeerExchange(t *testing.T) {
 
 	// start node which serves as PeerExchange server
 	pxServerWakuConfig := common.WakuConfig{
-		Host:                 "127.0.0.1",
-		Relay:                true,
-		LogLevel:             "DEBUG",
-		Discv5Discovery:      true,
-		ClusterID:            16,
-		Shards:               []uint16{64},
-		PeerExchange:         true,
-		Discv5UdpPort:        0,
-		Discv5BootstrapNodes: []string{discv5NodeEnr.String()},
-		TcpPort:              0,
+		Host:            "127.0.0.1",
+		Relay:           true,
+		LogLevel:        "DEBUG",
+		Discv5Discovery: true,
+		ClusterID:       16,
+		Shards:          []uint16{64},
+		PeerExchange:    true,
+		Discv5UdpPort:   0,
+		EntryNodes:      []string{discv5NodeEnr.String()},
+		TcpPort:         0,
 	}
 
 	pxServerNode, err := NewFromWakuConfig(&pxServerWakuConfig)
@@ -986,6 +985,7 @@ func TestDisconnectAllPeers(t *testing.T) {
 
 	// start node1
 	wakuConfig1 := common.WakuConfig{
+		Host:            "127.0.0.1",
 		Relay:           true,
 		LogLevel:        "DEBUG",
 		Discv5Discovery: false,
@@ -1002,6 +1002,7 @@ func TestDisconnectAllPeers(t *testing.T) {
 
 	// start node2
 	wakuConfig2 := common.WakuConfig{
+		Host:            "127.0.0.1",
 		Relay:           true,
 		LogLevel:        "DEBUG",
 		Discv5Discovery: false,
@@ -1021,6 +1022,7 @@ func TestDisconnectAllPeers(t *testing.T) {
 
 	// start node3
 	wakuConfig3 := common.WakuConfig{
+		Host:            "127.0.0.1",
 		Relay:           true,
 		LogLevel:        "DEBUG",
 		Discv5Discovery: false,
@@ -1040,6 +1042,7 @@ func TestDisconnectAllPeers(t *testing.T) {
 
 	// start node4
 	wakuConfig4 := common.WakuConfig{
+		Host:            "127.0.0.1",
 		Relay:           true,
 		LogLevel:        "DEBUG",
 		Discv5Discovery: false,
