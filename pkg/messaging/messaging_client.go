@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"strconv"
 	"sync"
 
 	"github.com/logos-messaging/logos-delivery-go-bindings/internal/ffi"
@@ -202,6 +203,26 @@ func (c *MessagingClient) Send(
 		}
 		return r.hash, nil
 	}
+}
+
+// MaxPayloadSize returns the largest payload, in bytes, that Send accepts for
+// contentTopic under the node's configured anonymity level. It accounts for
+// protocol overhead (topic, worst-case timestamp, ephemeral flag, mounted RLN
+// proof, and mix framing when anonymity is Required) and can be called before
+// Start and after Stop.
+func (c *MessagingClient) MaxPayloadSize(contentTopic ContentTopic) (int, error) {
+	if err := c.check(); err != nil {
+		return 0, err
+	}
+	size, err := ffi.MaxPayloadSize(c.h, contentTopic)
+	if err != nil {
+		return 0, fmt.Errorf("messaging: max payload size %q: %w", contentTopic, err)
+	}
+	n, err := strconv.ParseUint(size, 10, strconv.IntSize-1)
+	if err != nil {
+		return 0, fmt.Errorf("messaging: max payload size %q: parse %q: %w", contentTopic, size, err)
+	}
+	return int(n), nil
 }
 
 // check reports whether the client is still usable.

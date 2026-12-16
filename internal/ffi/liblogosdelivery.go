@@ -37,6 +37,7 @@ int logosdelivery_stop_node(void* ctx, FFICallback callback, void* userData, con
 int logosdelivery_subscribe(void* ctx, FFICallback callback, void* userData, const uint8_t* req, size_t reqLen);
 int logosdelivery_unsubscribe(void* ctx, FFICallback callback, void* userData, const uint8_t* req, size_t reqLen);
 int logosdelivery_send(void* ctx, FFICallback callback, void* userData, const uint8_t* req, size_t reqLen);
+int logosdelivery_max_payload_size(void* ctx, FFICallback callback, void* userData, const uint8_t* req, size_t reqLen);
 int logosdelivery_get_node_info(void* ctx, FFICallback callback, void* userData, const uint8_t* req, size_t reqLen);
 uint64_t logosdelivery_add_event_listener(void* ctx, const char* eventName, FFICallback callback, void* userData);
 int logosdelivery_remove_event_listener(void* ctx, uint64_t listenerId);
@@ -278,6 +279,12 @@ func Send(h Handle, messageJSON string) (messageHash string, err error) {
 		MessageJSON string `cbor:"messageJson"`
 	}{messageJSON}
 	return call(C.logosRawFn(C.logosdelivery_send), h, req)
+}
+
+// MaxPayloadSize returns the largest payload, in bytes as a decimal string,
+// that Send accepts for contentTopic.
+func MaxPayloadSize(h Handle, contentTopic string) (string, error) {
+	return call(C.logosRawFn(C.logosdelivery_max_payload_size), h, contentTopicReq{contentTopic})
 }
 
 // listeners keeps the cgo.Handle backing each registered listener alive until

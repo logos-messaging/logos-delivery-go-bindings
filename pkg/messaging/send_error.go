@@ -25,7 +25,7 @@ const (
 	// says when the next epoch starts.
 	SendRateLimited SendErrorKind = "RateLimited"
 	// SendTooLarge: the message, with its RLN proof, exceeds the maximum
-	// message size.
+	// message size (see MessagingClient.MaxPayloadSize).
 	SendTooLarge SendErrorKind = "TooLarge"
 )
 
