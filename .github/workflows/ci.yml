@@ -43,6 +43,13 @@ jobs:
           "LIB_DIR=C:/w/build" >> $env:GITHUB_ENV
           "C:\w\build" >> $env:GITHUB_PATH
 
+      # setup-nimble-action unpacks Nimble with unzip, which newer Windows
+      # runner images no longer ship.
+      - name: Install unzip
+        if: runner.os == 'Windows'
+        shell: bash
+        run: command -v unzip || choco install unzip --no-progress -y
+
       # No compiler here: Nimble installs the one logos-delivery `requires`.
       - uses: nim-lang/setup-nimble-action@v2
         with:
