@@ -12,20 +12,14 @@ type WakuConfig struct {
 	StoreMessageDbUrl           string           `json:"storeMessageDbUrl,omitempty"`
 	StoreMessageDbVacuum        bool             `json:"storeMessageDbVacuum"`
 	StoreMaxNumDbConnections    int              `json:"storeMaxNumDbConnections,omitempty"`
-	StoreResume                 bool             `json:"storeResume"`
 	Filter                      bool             `json:"filter"`
 	Filternode                  string           `json:"filternode,omitempty"`
-	FilterSubscriptionTimeout   int64            `json:"filterSubscriptionTimeout,omitempty"`
-	FilterMaxPeersToServe       uint32           `json:"filterMaxPeersToServe,omitempty"`
-	FilterMaxCriteria           uint32           `json:"filterMaxCriteria,omitempty"`
 	Lightpush                   bool             `json:"lightpush"`
 	LightpushNode               string           `json:"lightpushnode,omitempty"`
 	LogLevel                    string           `json:"logLevel,omitempty"`
-	DnsDiscovery                bool             `json:"dnsDiscovery"`
 	DnsDiscoveryUrl             string           `json:"dnsDiscoveryUrl,omitempty"`
 	MaxMessageSize              string           `json:"maxMessageSize,omitempty"`
-	Staticnodes                 []string         `json:"staticnodes,omitempty"`
-	Discv5BootstrapNodes        []string         `json:"discv5BootstrapNodes,omitempty"`
+	EntryNodes                  []string         `json:"entryNodes,omitempty"`
 	Discv5Discovery             bool             `json:"discv5Discovery"`
 	Discv5UdpPort               int              `json:"discv5UdpPort"`
 	ClusterID                   uint16           `json:"clusterId,omitempty"`

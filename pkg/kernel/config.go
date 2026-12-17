@@ -32,7 +32,7 @@ type Overrides map[string]any
 //
 // Config is a node's configuration. It marshals to the layered configuration
 // JSON that logosdelivery_create_node consumes: a network preset plus,
-// optionally, overrides for the messaging and reliable-channel layers.
+// optionally, overrides for the messaging layer.
 //
 // Every marshalled field is omitted when empty, and that matters: the library
 // still accepts a legacy flat configuration blob, and it decides between the
@@ -47,6 +47,4 @@ type Config struct {
 	// MessagingOverrides overrides individual node configuration fields, e.g.
 	// {"tcp-port": 60000, "listen-address": "0.0.0.0"}.
 	MessagingOverrides Overrides `json:"messagingOverrides,omitempty"`
-	// ChannelsOverrides overrides reliable-channel configuration fields.
-	ChannelsOverrides Overrides `json:"channelsOverrides,omitempty"`
 }

@@ -557,7 +557,7 @@ func TestQueryFailWithIncorrectStaticNode(t *testing.T) {
 	node2Config := DefaultWakuConfig
 	node2Config.Relay = true
 	node2Config.Store = true
-	node2Config.Staticnodes = []string{node1Address[0].String()}
+	node2Config.EntryNodes = []string{node1Address[0].String()}
 
 	logDebug("Creating Node2 with Store enabled")
 	node2, err := StartWakuNode(&node2Config)
@@ -569,7 +569,7 @@ func TestQueryFailWithIncorrectStaticNode(t *testing.T) {
 	var incorrectAddress = node2Address[0].String()[:len(node2Address[0].String())-10]
 	node3Config := DefaultWakuConfig
 	node3Config.Relay = true
-	node3Config.Staticnodes = []string{incorrectAddress}
+	node3Config.EntryNodes = []string{incorrectAddress}
 
 	logDebug("Original Node2 Address: %s", node2Address[0].String())
 	logDebug("Modified Node2 Address: %s", incorrectAddress)
