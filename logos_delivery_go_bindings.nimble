@@ -22,4 +22,4 @@ skipDirs = @["pkg", "internal", "examples", "tools", "nimble"]
 
 ### Dependencies
 requires "nim >= 2.2.12"
-requires "https://github.com/logos-messaging/logos-delivery#444868c9a"
+requires "https://github.com/logos-messaging/logos-delivery#41773d933"
