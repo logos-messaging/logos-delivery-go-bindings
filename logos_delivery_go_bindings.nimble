@@ -22,8 +22,4 @@ skipDirs = @["pkg", "internal", "examples", "tools", "nimble"]
 
 ### Dependencies
 requires "nim >= 2.2.12"
-requires "https://github.com/logos-messaging/logos-delivery#cae4bf926"
-
-# Leopard-RS (via nim-segmentation) at the revision logos-delivery locks,
-# which configures it without its test executables.
-requires "https://github.com/status-im/nim-leopard#3a24aa1f4b7ce227e8d30c51357ae241cf6b478d"
+requires "https://github.com/logos-messaging/logos-delivery#444868c9a"

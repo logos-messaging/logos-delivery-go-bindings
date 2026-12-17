@@ -224,9 +224,9 @@ func TestConnectedPeersInfo(t *testing.T) {
 	logDebug("Test passed: peersInfoData is correct")
 }
 
-func TestDiscv5PeerMeshCount(t *testing.T) {
+func TestEntryNodePeerMeshCount(t *testing.T) {
 	requiresNode(t)
-	logDebug("Starting test to verify peer count in mesh using Discv5 after topic subscription")
+	logDebug("Starting test to verify peer count in mesh using entry nodes after topic subscription")
 
 	node1Config := DefaultWakuConfig
 	node1Config.Relay = true
@@ -240,7 +240,7 @@ func TestDiscv5PeerMeshCount(t *testing.T) {
 	node2Config := DefaultWakuConfig
 	node2Config.EntryNodes = []string{enrNode1.String()}
 	node2Config.Relay = true
-	logDebug("Creating Node2 with Node1 as Discv5 bootstrap")
+	logDebug("Creating Node2 with Node1 as entry node")
 	node2, err := StartWakuNode(&node2Config)
 	require.NoError(t, err, "Failed to start Node2")
 
@@ -248,7 +248,7 @@ func TestDiscv5PeerMeshCount(t *testing.T) {
 	node3Config.EntryNodes = []string{enrNode1.String()}
 	node3Config.Relay = true
 
-	logDebug("Creating Node3 with Node2 as Discv5 bootstrap")
+	logDebug("Creating Node3 with Node1 as entry node")
 	node3, err := StartWakuNode(&node3Config)
 	require.NoError(t, err, "Failed to start Node3")
 
@@ -264,7 +264,7 @@ func TestDiscv5PeerMeshCount(t *testing.T) {
 	err = SubscribeNodesToTopic([]*Node{node1, node2, node3}, defaultPubsubTopic)
 	require.NoError(t, err, "Failed to subscribe all nodes to the topic")
 
-	logDebug("Waiting for nodes to auto-connect via Discv5")
+	logDebug("Waiting for nodes to auto-connect")
 	waitForAutoConnection(t, []*Node{node1, node2, node3})
 	node1.waitForMeshPeerCount(t, defaultPubsubTopic, 2)
 
@@ -291,9 +291,9 @@ func TestDiscv5PeerMeshCount(t *testing.T) {
 	logDebug("Test successfully verified peer count change after stopping Node3")
 }
 
-func TestDiscv5PeerMeshIds(t *testing.T) {
+func TestEntryNodePeerMeshIds(t *testing.T) {
 	requiresNode(t)
-	logDebug("Starting test to verify peers in mesh using Discv5 after topic subscription")
+	logDebug("Starting test to verify peers in mesh using entry nodes after topic subscription")
 
 	node1Config := DefaultWakuConfig
 	node1Config.Relay = true
@@ -307,7 +307,7 @@ func TestDiscv5PeerMeshIds(t *testing.T) {
 	node2Config := DefaultWakuConfig
 	node2Config.EntryNodes = []string{enrNode1.String()}
 	node2Config.Relay = true
-	logDebug("Creating Node2 with Node1 as Discv5 bootstrap")
+	logDebug("Creating Node2 with Node1 as entry node")
 	node2, err := StartWakuNode(&node2Config)
 	require.NoError(t, err, "Failed to start Node2")
 
@@ -318,7 +318,7 @@ func TestDiscv5PeerMeshIds(t *testing.T) {
 	node3Config.EntryNodes = []string{enrNode1.String()}
 	node3Config.Relay = true
 
-	logDebug("Creating Node3 with Node2 as Discv5 bootstrap")
+	logDebug("Creating Node3 with Node1 as entry node")
 	node3, err := StartWakuNode(&node3Config)
 	require.NoError(t, err, "Failed to start Node3")
 
@@ -337,7 +337,7 @@ func TestDiscv5PeerMeshIds(t *testing.T) {
 	err = SubscribeNodesToTopic([]*Node{node1, node2, node3}, defaultPubsubTopic)
 	require.NoError(t, err, "Failed to subscribe all nodes to the topic")
 
-	logDebug("Waiting for nodes to auto-connect via Discv5")
+	logDebug("Waiting for nodes to auto-connect")
 	waitForAutoConnection(t, []*Node{node1, node2, node3})
 	node1.waitForMeshPeerCount(t, defaultPubsubTopic, 2)
 
@@ -362,52 +362,54 @@ func TestDiscv5PeerMeshIds(t *testing.T) {
 
 	logDebug("Total number of peers in mesh for Node1 after stopping Node3: %d", len(peersAfter))
 	require.Equal(t, 1, len(peersAfter), "Expected Node1 to have exactly 1 peer in the mesh after stopping Node3")
-	require.True(t, slices.Contains(peersBefore, node2PeerID), "Node 2 should be included in node 1's mesh")
+	require.True(t, slices.Contains(peersAfter, node2PeerID), "Node 2 should be included in node 1's mesh")
 
 	logDebug("Test successfully verified peer count change after stopping Node3")
 }
 
-func TestDiscv5DisabledNoPeersConnected(t *testing.T) {
+func TestEnrEntryNodeConnectsWithDiscv5Disabled(t *testing.T) {
 	requiresNode(t)
-	logDebug("Starting TestDiscv5DisabledNoPeersConnected")
+	logDebug("Starting TestEnrEntryNodeConnectsWithDiscv5Disabled")
 
-	nodeConfig := DefaultWakuConfig
-	nodeConfig.Discv5Discovery = false
-	nodeConfig.Relay = true
+	node1Config := DefaultWakuConfig
+	node1Config.Discv5Discovery = false
+	node1Config.Relay = true
 
 	logDebug("Creating Node1")
-	node1, err := StartWakuNode(&nodeConfig)
+	node1, err := StartWakuNode(&node1Config)
 	require.NoError(t, err, "Failed to start Node1")
+	defer func() { _ = node1.Close() }()
 
+	node1PeerID, err := node1.Debug().PeerID()
+	require.NoError(t, err, "Failed to get PeerID for Node1")
 	enrNode1, err := node1.Debug().ENR()
 	require.NoError(t, err, "Failed to get ENR for Node1")
-	nodeConfig.EntryNodes = []string{enrNode1.String()}
 
-	logDebug("Creating Node2 with Node1 as Discv5 bootstrap")
-	node2, err := StartWakuNode(&nodeConfig)
+	node2Config := node1Config
+	node2Config.EntryNodes = []string{enrNode1.String()}
+
+	logDebug("Creating Node2 with Node1 ENR as entry node and Discv5 disabled")
+	node2, err := StartWakuNode(&node2Config)
 	require.NoError(t, err, "Failed to start Node2")
+	defer func() { _ = node2.Close() }()
 
-	defer func() {
-		logDebug("Stopping and destroying all Waku nodes")
-		_ = node1.Close()
-		_ = node2.Close()
-	}()
+	node2PeerID, err := node2.Debug().PeerID()
+	require.NoError(t, err, "Failed to get PeerID for Node2")
 
-	logDebug("Waiting to ensure no auto-connection")
-	time.Sleep(5 * time.Second)
+	// An ENR entry node is dialed as a static peer even when Discv5 is off.
+	waitForAutoConnection(t, []*Node{node1, node2})
 
-	logDebug("Verifying number of peers connected to Nodes")
-	peerCount, err := node1.Peers().NumConnected()
-	require.NoError(t, err, "Failed to get number of peers in mesh for Node1")
-	logDebug("Total number of connected peers for Node1: %d", peerCount)
-	require.Equal(t, 0, peerCount, "Expected Node1 to have exactly 0 peers in the mesh")
+	node1Peers, err := node1.Peers().Connected()
+	require.NoError(t, err, "Failed to get connected peers for Node1")
+	require.Len(t, node1Peers, 1, "Expected Node1 to have 1 connected peer")
+	require.True(t, slices.Contains(node1Peers, node2PeerID), "Expected Node1 to be connected to Node2")
 
-	peerCount, err = node2.Peers().NumConnected()
-	require.NoError(t, err, "Failed to get number of peers in mesh for Node2")
-	logDebug("Total number of connected peers for Node2: %d", peerCount)
-	require.Equal(t, 0, peerCount, "Expected Node2 to have exactly 0 peers in the mesh")
+	node2Peers, err := node2.Peers().Connected()
+	require.NoError(t, err, "Failed to get connected peers for Node2")
+	require.Len(t, node2Peers, 1, "Expected Node2 to have 1 connected peer")
+	require.True(t, slices.Contains(node2Peers, node1PeerID), "Expected Node2 to be connected to Node1")
 
-	logDebug("Test passed: all the nodes have 0 peers")
+	require.ErrorContains(t, node2.DiscV5().Stop(), "discv5 not started", "Expected Discv5 to remain disabled on Node2")
 }
 
 // this test commented as it will fail will be changed to have external ip in future task
